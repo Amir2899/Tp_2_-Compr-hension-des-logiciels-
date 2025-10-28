@@ -1,0 +1,23 @@
+INDEX VERSION 1.134+/home/etudiant/eclipse-workspace/.metadata/.plugins/org.eclipse.jdt.core
+3972394259.index
+1342112357.index
+2421603722.index
+2789179795.index
+3157090078.index
+108496758.index
+1183273888.index
+2555358991.index
+1265661633.index
+2124763229.index
+1639356563.index
+3733536421.index
+1794831587.index
+900586112.index
+2780103638.index
+1865797976.index
+656293238.index
+1840271806.index
+2525858429.index
+1412563364.index
+3376200639.index
+2930702744.index

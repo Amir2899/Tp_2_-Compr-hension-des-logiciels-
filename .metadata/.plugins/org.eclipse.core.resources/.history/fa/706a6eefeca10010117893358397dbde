@@ -1,0 +1,64 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.Tp_Analyse_statique_et_dynamique</groupId>
+    <artifactId>HAI913I</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>Tp_analyse_stat_dyna</name>
+
+    <!-- === Configuration du compilateur Java === -->
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>   <!-- ou 11 si tu préfères -->
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!-- === Dépendances nécessaires pour le TP === -->
+    <dependencies>
+
+        <!-- JavaParser (analyse syntaxique du code Java) -->
+        <dependency>
+            <groupId>com.github.javaparser</groupId>
+            <artifactId>javaparser-core</artifactId>
+            <version>3.26.3</version>
+        </dependency>
+
+        <!-- JavaParser Symbol Solver (résolution des appels de méthodes, liens entre classes) -->
+        <dependency>
+            <groupId>com.github.javaparser</groupId>
+            <artifactId>javaparser-symbol-solver-core</artifactId>
+            <version>3.26.3</version>
+        </dependency>
+
+
+
+    </dependencies>
+
+    <!-- === Plugin Maven pour créer un .jar exécutable (utile si tu veux lancer en ligne de commande) === -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <release>17</release> <!-- adapte à 11 si tu es sur Java 11 -->
+                </configuration>
+            </plugin>
+
+            <!-- Pour exécuter ton projet avec "mvn exec:java" -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <mainClass>com.Tp_Analyse_statique_et_dynamique.MetricsAnalyzer</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

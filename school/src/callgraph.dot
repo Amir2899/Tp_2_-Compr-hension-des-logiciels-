@@ -1,0 +1,16 @@
+digraph CallGraph {
+  rankdir=LR;
+  node [shape=box, style=filled, fillcolor=lightyellow, fontname="Arial"];
+  "school.Main.main" -> "println";
+  "school.Main.main" -> "printCourseReport";
+  "school.Main.main" -> "enroll";
+  "school.model.Course.addStudent" -> "add";
+  "school.service.ReportService.printCourseReport" -> "println";
+  "school.service.ReportService.printCourseReport" -> "separator";
+  "school.service.EnrollmentService.enroll" -> "add";
+  "school.service.EnrollmentService.enroll" -> "addStudent";
+  "school.service.EnrollmentService.enroll" -> "contains";
+  "school.service.EnrollmentService.enroll" -> "println";
+  "school.service.EnrollmentService.enroll" -> "addCourse";
+  "school.model.Student.addCourse" -> "add";
+}

@@ -1,0 +1,15 @@
+digraph CouplingGraph {
+  node [shape=ellipse, style=filled, fillcolor=lightblue, fontname="Arial"];
+  "school.service.EnrollmentService" -> "add" [label="0,08"];
+  "school.service.EnrollmentService" -> "addStudent" [label="0,08"];
+  "school.service.EnrollmentService" -> "println" [label="0,08"];
+  "school.service.EnrollmentService" -> "contains" [label="0,08"];
+  "school.service.EnrollmentService" -> "addCourse" [label="0,08"];
+  "school.service.ReportService" -> "println" [label="0,08"];
+  "school.service.ReportService" -> "separator" [label="0,08"];
+  "school.model.Student" -> "add" [label="0,08"];
+  "school.Main" -> "println" [label="0,08"];
+  "school.Main" -> "printCourseReport" [label="0,08"];
+  "school.Main" -> "enroll" [label="0,08"];
+  "school.model.Course" -> "add" [label="0,08"];
+}

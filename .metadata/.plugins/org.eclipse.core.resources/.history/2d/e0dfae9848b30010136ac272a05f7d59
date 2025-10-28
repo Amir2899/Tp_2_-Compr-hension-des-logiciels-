@@ -1,0 +1,5 @@
+package school.util;
+
+public class StringUtils {
+
+}

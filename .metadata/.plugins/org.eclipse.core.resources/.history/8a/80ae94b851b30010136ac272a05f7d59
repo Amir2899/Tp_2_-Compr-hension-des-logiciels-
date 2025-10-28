@@ -1,0 +1,98 @@
+package com.tonnom.analyzer;
+
+import com.tonnom.analyzer.graph.CallGraphBuilder;
+import com.tonnom.analyzer.graph.CouplingAnalyzer;
+import com.tonnom.analyzer.graph.ModuleIdentifier;
+import com.tonnom.analyzer.io.ProjectWalker;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+
+public class GraphRunner {
+
+    public static void main(String[] args) {
+        try (Scanner scanner = new Scanner(System.in)) {
+            System.out.println("=== 🧩 Analyse statique avancée (TP2) ===");
+
+            // 🔹 Demande du chemin du projet à l'utilisateur
+            System.out.print("➡️  Entrez le chemin du projet à analyser (ex: /home/etudiant/eclipse-workspace/SchoolManager/src) : ");
+            String inputPath = scanner.nextLine().trim();
+
+            if (inputPath.isEmpty()) {
+                System.out.println("❌ Aucun chemin fourni. Fin du programme.");
+                return;
+            }
+
+            Path projectPath = Paths.get(inputPath);
+            System.out.println("\n📁 Projet à analyser : " + projectPath.toAbsolutePath());
+
+            // 1️⃣ Recherche des fichiers Java
+            List<Path> javaFiles = ProjectWalker.findJavaFiles(projectPath);
+            if (javaFiles.isEmpty()) {
+                System.out.println("⚠️  Aucun fichier Java trouvé dans " + projectPath);
+                return;
+            }
+            System.out.println("✅ " + javaFiles.size() + " fichiers Java détectés.\n");
+
+            // 2️⃣ Construction du graphe d’appel
+            System.out.println("=== 🔧 Construction du graphe d’appel ===");
+            CallGraphBuilder builder = new CallGraphBuilder();
+            builder.analyzeFiles(javaFiles);
+
+            Path callGraphDot = projectPath.resolve("callgraph.dot");
+            builder.exportToDot(callGraphDot);
+            System.out.println("📊 Graphe d’appel exporté : " + callGraphDot.toAbsolutePath());
+            System.out.println("👉 Visualisation : dot -Tpng callgraph.dot -o callgraph.png\n");
+
+            // 3️⃣ Calcul du graphe de couplage
+            System.out.println("=== 🔗 Calcul du couplage entre classes ===");
+            CouplingAnalyzer couplingAnalyzer = new CouplingAnalyzer();
+
+            Map<String, Set<String>> rawGraph = builder.getGraph();
+            Map<String, Map<String, Double>> weightedGraph = couplingAnalyzer.computeClassCoupling(rawGraph);
+
+            Path couplingGraphDot = projectPath.resolve("coupling_graph.dot");
+            couplingAnalyzer.exportToDot(weightedGraph, couplingGraphDot);
+            System.out.println("📊 Graphe de couplage exporté : " + couplingGraphDot.toAbsolutePath());
+            System.out.println("👉 Visualisation : dot -Tpng coupling_graph.dot -o coupling_graph.png\n");
+
+            // 4️⃣ Identification des modules
+            System.out.println("=== 🧠 Identification des modules ===");
+            ModuleIdentifier moduleIdentifier = new ModuleIdentifier();
+            double threshold = 0.2; // seuil ajustable
+            var modules = moduleIdentifier.identifyModules(weightedGraph, threshold);
+
+            int i = 1;
+            for (var mod : modules) {
+                System.out.println(" Module " + i++ + " : " + mod);
+            }
+            System.out.println("\n✅ Identification terminée.");
+
+            // 5️⃣ Export coloré des modules
+            System.out.println("\n=== 🎨 Export du graphe coloré par module ===");
+            Path moduleGraphDot = projectPath.resolve("coupling_modules.dot");
+            couplingAnalyzer.exportToDotWithModules(weightedGraph, modules, moduleGraphDot);
+            System.out.println("📁 Graphe coloré exporté : " + moduleGraphDot.toAbsolutePath());
+            System.out.println("👉 Visualisation : dot -Tpng coupling_modules.dot -o coupling_modules.png");
+
+            // Option : génération automatique du PNG (si Graphviz installé)
+            try {
+                System.out.println("\n🖼️  Génération automatique de l’image...");
+                Process p = new ProcessBuilder("dot", "-Tpng", moduleGraphDot.toString(), "-o", "coupling_modules.png")
+                        .inheritIO()
+                        .start();
+                p.waitFor();
+                System.out.println("✅ Image générée : coupling_modules.png");
+            } catch (Exception ex) {
+                System.out.println("⚠️  Impossible de générer automatiquement l’image. Utilisez la commande dot manuelle.");
+            }
+
+            System.out.println("\n🏁 Fin complète de l’analyse du TP2.");
+
+        } catch (Exception e) {
+            System.err.println("❌ Erreur lors de la génération du graphe : " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}

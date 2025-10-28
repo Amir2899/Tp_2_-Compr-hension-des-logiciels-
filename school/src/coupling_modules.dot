@@ -1,0 +1,21 @@
+digraph CouplingModules {
+  rankdir=LR;
+  node [shape=box, style=filled, fontname="Arial"];
+  "school.service.EnrollmentService" [fillcolor="#FFB6C1"];
+  "school.service.ReportService" [fillcolor="#ADD8E6"];
+  "school.model.Student" [fillcolor="#98FB98"];
+  "school.Main" [fillcolor="#FFDAB9"];
+  "school.model.Course" [fillcolor="#E6E6FA"];
+  "school.service.EnrollmentService" -> "add" [label="0,08"];
+  "school.service.EnrollmentService" -> "addStudent" [label="0,08"];
+  "school.service.EnrollmentService" -> "println" [label="0,08"];
+  "school.service.EnrollmentService" -> "contains" [label="0,08"];
+  "school.service.EnrollmentService" -> "addCourse" [label="0,08"];
+  "school.service.ReportService" -> "println" [label="0,08"];
+  "school.service.ReportService" -> "separator" [label="0,08"];
+  "school.model.Student" -> "add" [label="0,08"];
+  "school.Main" -> "println" [label="0,08"];
+  "school.Main" -> "printCourseReport" [label="0,08"];
+  "school.Main" -> "enroll" [label="0,08"];
+  "school.model.Course" -> "add" [label="0,08"];
+}

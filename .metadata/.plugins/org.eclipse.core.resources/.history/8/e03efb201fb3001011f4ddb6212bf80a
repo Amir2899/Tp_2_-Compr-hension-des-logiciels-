@@ -1,0 +1,131 @@
+package com.tonnom.analyzer.graph;
+
+import java.io.FileWriter;
+import java.nio.file.Path;
+import java.util.*;
+
+/**
+ * Analyse le couplage entre classes à partir du graphe d'appel.
+ * Fournit aussi des exports en .dot (Graphviz).
+ */
+public class CouplingAnalyzer {
+
+    /**
+     * Calcule le couplage pondéré entre classes.
+     */
+    public Map<String, Map<String, Double>> computeClassCoupling(Map<String, Set<String>> callGraph) {
+        Map<String, Integer> couplingCount = new HashMap<>();
+        int totalRelations = 0;
+
+        for (var entry : callGraph.entrySet()) {
+            String callerClass = extractClass(entry.getKey());
+            for (String callee : entry.getValue()) {
+                String calleeClass = extractClass(callee);
+                if (!callerClass.equals(calleeClass)) {
+                    String key = callerClass + "->" + calleeClass;
+                    couplingCount.put(key, couplingCount.getOrDefault(key, 0) + 1);
+                    totalRelations++;
+                }
+            }
+        }
+
+        Map<String, Map<String, Double>> weightedGraph = new HashMap<>();
+        for (var entry : couplingCount.entrySet()) {
+            String[] parts = entry.getKey().split("->");
+            String from = parts[0];
+            String to = parts[1];
+            double weight = (double) entry.getValue() / totalRelations;
+
+            weightedGraph.computeIfAbsent(from, k -> new HashMap<>()).put(to, weight);
+        }
+
+        return weightedGraph;
+    }
+
+    private String extractClass(String fullMethod) {
+        if (fullMethod.contains(".")) {
+            return fullMethod.substring(0, fullMethod.lastIndexOf('.'));
+        }
+        return fullMethod;
+    }
+
+    /**
+     * Exporte un graphe simple (noir et blanc) du couplage entre classes.
+     */
+    public void exportToDot(Map<String, Map<String, Double>> weightedGraph, Path outputFile) {
+        try (FileWriter writer = new FileWriter(outputFile.toFile())) {
+            writer.write("digraph CouplingGraph {\n");
+            writer.write("  layout=dot;\n");
+            writer.write("  node [shape=ellipse, style=filled, fillcolor=lightblue, fontname=\"Arial\"];\n");
+
+            for (var from : weightedGraph.keySet()) {
+                for (var to : weightedGraph.get(from).keySet()) {
+                    double weight = weightedGraph.get(from).get(to);
+                    writer.write(String.format("  \"%s\" -> \"%s\" [label=\"%.2f\"];\n", from, to, weight));
+                }
+            }
+
+            writer.write("}\n");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Exporte le graphe de couplage avec une mise en page fluide et colorée.
+     * ✅ Syntaxe corrigée (attributs séparés par des virgules).
+     */
+    public void exportToDotWithModules(Map<String, Map<String, Double>> weightedGraph,
+                                       List<Set<String>> modules,
+                                       Path outputFile) {
+        String[] colors = {
+            "#FFB6C1", "#ADD8E6", "#98FB98", "#FFDAB9", "#E6E6FA",
+            "#F5DEB3", "#FA8072", "#87CEFA", "#D8BFD8", "#90EE90"
+        };
+
+        Map<String, String> classToColor = new HashMap<>();
+        for (int i = 0; i < modules.size(); i++) {
+            String color = colors[i % colors.length];
+            for (String cls : modules.get(i)) {
+                classToColor.put(cls, color);
+            }
+        }
+
+        try (FileWriter writer = new FileWriter(outputFile.toFile())) {
+            writer.write("graph CouplingModules {\n");
+            writer.write("  layout=neato;\n");
+            writer.write("  overlap=false;\n");
+            writer.write("  splines=true;\n");
+            writer.write("  sep=1;\n");
+            writer.write("  nodesep=0.6;\n");
+            writer.write("  ranksep=1;\n");
+            writer.write("  fontname=\"Arial\";\n");
+
+            // ✅ Correction : virgules entre les attributs
+            for (String cls : classToColor.keySet()) {
+                String color = classToColor.get(cls);
+                writer.write(String.format(
+                    "  \"%s\" [style=filled, fillcolor=\"%s\", shape=box, penwidth=1.5];\n",
+                    cls, color
+                ));
+            }
+
+            // ✅ Liens avec attributs séparés par des virgules
+            for (var from : weightedGraph.keySet()) {
+                for (var to : weightedGraph.get(from).keySet()) {
+                    double weight = weightedGraph.get(from).get(to);
+                    double penWidth = Math.max(1.0, weight * 5);
+                    writer.write(String.format(
+                        "  \"%s\" -- \"%s\" [label=\"%.2f\", penwidth=%.2f, color=\"#555555\"];\n",
+                        from, to, weight, penWidth
+                    ));
+                }
+            }
+
+            writer.write("}\n");
+            System.out.println("✅ Graphe coloré et structuré exporté sans erreur : " + outputFile);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
